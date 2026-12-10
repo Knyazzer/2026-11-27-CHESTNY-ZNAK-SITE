@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Пульт модератора · Ёлка желаний</title>
+  <link rel="icon" href="/event-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/moderator.css">
+  <script type="module" src="/moderator.js"></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="ico-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8"/></symbol>
+    <symbol id="ico-popout" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7-10 10M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="ico-tree" viewBox="0 0 24 24"><path d="m12 3 5 6h-3l5 6h-4l4 4H5l4-4H5l5-6H7l5-6Zm0 16v3"/></symbol>
+    <symbol id="ico-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3M3 12h18"/><path d="M9 9h6m-6 6h6" opacity=".55"/></symbol>
+    <symbol id="ico-dance" viewBox="0 0 24 24"><path d="M9 18V7l11-3v11M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/></symbol>
+    <symbol id="ico-ornament" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M10 7V5h4v2m-2-2V2m-3 10c-1 1-1 2-1 3"/></symbol>
+    <symbol id="ico-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ico-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></symbol>
+    <symbol id="ico-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/></symbol>
+    <symbol id="ico-signal" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+    <symbol id="ico-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="ico-rotate-left" viewBox="0 0 24 24"><path d="M7 11 4 8l3-3M4 8h10a5 5 0 0 1 5 5v2"/><rect x="7" y="14" width="13" height="6" rx="1.5"/></symbol>
+    <symbol id="ico-rotate-right" viewBox="0 0 24 24"><path d="m17 11 3-3-3-3m3 3H10a5 5 0 0 0-5 5v2"/><rect x="4" y="14" width="13" height="6" rx="1.5"/></symbol>
+    <symbol id="ico-portrait" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/></symbol>
+    <symbol id="ico-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></symbol>
+    <symbol id="ico-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="ico-download" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Ёлка желаний, пульт модератора">
+        <img src="/event-icon.svg" alt="" width="42" height="42">
+        <strong>Ёлка желаний</strong>
+      </a>
+      <a class="button button-display" href="/display" target="wish-tree-display">
+        <svg class="icon" aria-hidden="true"><use href="#ico-popout"/></svg>
+        Открыть дисплей
+      </a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>Пульт модератора</h1>
+        <p>Управление ёлкой, голосом ведущего и розыгрышем.</p>
+      </div>
+      <div class="connection badge" id="connection" role="status" data-connected="false">
+        <span class="dot" aria-hidden="true"></span><span id="connection-label">Подключение…</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="controls">
+        <section class="panel" aria-labelledby="scene-title">
+          <div class="panel-heading">
+            <svg class="icon" aria-hidden="true"><use href="#ico-tree"/></svg>
+            <h2 id="scene-title">Сцена</h2>
+            <span class="badge mode-status" id="mode-status" role="status">Ожидание</span>
+          </div>
+          <div class="mode-options">
+            <button type="button" class="mode-option" data-mode="calm" aria-pressed="false" disabled>
+              <span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#ico-tree"/></svg></span>
+              <span><strong>Спокойствие</strong><small>Плавная анимация</small></span>
+            </button>
+            <button type="button" class="mode-option" data-mode="scan" aria-pressed="false" disabled>
+              <span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#ico-scan"/></svg></span>
+              <span><strong>Сканирование</strong><small>По ярусам</small></span>
+            </button>
+            <button type="button" class="mode-option" data-mode="dance" aria-pressed="false" disabled>
+              <span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#ico-dance"/></svg></span>
+              <span><strong>Танец</strong><small>5 секунд</small></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="draw-title">
+          <div class="panel-heading">
+            <svg class="icon" aria-hidden="true"><use href="#ico-ornament"/></svg>
+            <h2 id="draw-title">Розыгрыш</h2>
+            <span class="panel-meta">900 номеров</span>
+          </div>
+          <p class="panel-hint">Выберите сектор, чтобы подсветить его и запустить прокрутку.</p>
+          <div class="sector-options" id="sector-options" aria-label="Секторы розыгрыша"></div>
+          <div class="draw-actions">
+            <button type="button" id="draw-stop" class="button button-stop" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#ico-stop"/></svg> Стоп
+            </button>
+            <button type="button" id="draw-reset" class="button button-secondary" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#ico-reset"/></svg> Вернуть ёлку
+            </button>
+          </div>
+          <div class="result" id="result" role="status" hidden>
+            <strong id="result-number"></strong><p id="result-text"></p>
+          </div>
+          <p class="feedback" id="scene-feedback" role="status" hidden></p>
+        </section>
+
+        <section class="panel" aria-labelledby="voice-title">
+          <div class="panel-heading">
+            <svg class="icon" aria-hidden="true"><use href="#ico-mic"/></svg>
+            <h2 id="voice-title">Голос ведущего</h2>
+            <span class="panel-meta" id="mic-status" role="status">Выключен</span>
+          </div>
+          <div class="voice-fields">
+            <label class="field" for="audio-input">
+              <span>Устройство ввода</span>
+              <span class="select-wrap">
+                <select id="audio-input" aria-describedby="mic-feedback"><option value="">Микрофон по умолчанию</option></select>
+                <svg class="icon" aria-hidden="true"><use href="#ico-chevron"/></svg>
+              </span>
+            </label>
+            <label class="field" for="voice-visualizer">
+              <span>Визуализация</span>
+              <span class="select-wrap">
+                <select id="voice-visualizer" disabled>
+                  <option value="spectrum">Эквалайзер</option>
+                  <option value="orb">Сфера</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="#ico-chevron"/></svg>
+              </span>
+            </label>
+          </div>
+          <div class="voice-actions">
+            <button type="button" id="mic-toggle" class="button button-secondary" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#ico-mic"/></svg><span>Включить микрофон</span>
+            </button>
+            <button type="button" id="test-audio-toggle" class="button button-secondary" aria-pressed="false" title="Проверить анимацию без звука и микрофона" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#ico-signal"/></svg><span>Тест сигнала</span>
+            </button>
+            <div class="meter" id="voice-meter" role="meter" aria-label="Уровень микрофона" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="meter-fill" aria-hidden="true"></span>
+            </div>
+          </div>
+          <p class="feedback" id="mic-feedback" role="status" hidden></p>
+        </section>
+      </div>
+
+      <aside class="output" aria-label="Дисплей и таблица">
+        <section class="panel monitor" aria-labelledby="monitor-title">
+          <div class="panel-heading">
+            <svg class="icon" aria-hidden="true"><use href="#ico-monitor"/></svg>
+            <h2 id="monitor-title">Дисплей</h2>
+            <span class="panel-meta" id="preview-aspect">9:16</span>
+          </div>
+          <div class="monitor-well">
+            <div class="preview-frame" id="preview-frame">
+              <iframe src="/display?preview=1" title="Предпросмотр LED-экрана" tabindex="-1"></iframe>
+            </div>
+          </div>
+          <div class="display-settings">
+            <div class="display-setting">
+              <span id="orientation-title">Поворот</span>
+              <div class="segments" role="group" aria-labelledby="orientation-title">
+                <button type="button" data-orientation="-90" aria-label="Налево, минус 90 градусов" aria-pressed="false" disabled>
+                  <svg class="icon" aria-hidden="true"><use href="#ico-rotate-left"/></svg>−90°
+                </button>
+                <button type="button" data-orientation="0" aria-label="Вертикально, без поворота" aria-pressed="false" disabled>
+                  <svg class="icon" aria-hidden="true"><use href="#ico-portrait"/></svg>0°
+                </button>
+                <button type="button" data-orientation="90" aria-label="Направо, 90 градусов" aria-pressed="false" disabled>
+                  <svg class="icon" aria-hidden="true"><use href="#ico-rotate-right"/></svg>+90°
+                </button>
+              </div>
+            </div>
+            <div class="display-setting">
+              <span id="aspect-title">Формат</span>
+              <div class="segments" role="group" aria-labelledby="aspect-title">
+                <button type="button" data-aspect="9:16" aria-pressed="false" disabled>9:16</button>
+                <button type="button" data-aspect="3:5" aria-pressed="false" disabled>3:5</button>
+              </div>
+            </div>
+            <div class="background-brightness">
+              <label for="background-brightness">Яркость фона</label>
+              <input id="background-brightness" type="range" min="0" max="100" value="54" aria-valuetext="54%" disabled>
+              <output id="background-brightness-value" for="background-brightness" aria-hidden="true">54%</output>
+            </div>
+          </div>
+          <p class="feedback" id="display-feedback" role="status" hidden></p>
+        </section>
+
+        <section class="panel" aria-labelledby="table-title">
+          <div class="panel-heading">
+            <svg class="icon" aria-hidden="true"><use href="#ico-table"/></svg>
+            <h2 id="table-title">Тексты номеров</h2>
+            <span class="panel-meta" id="table-count">0 / 900</span>
+          </div>
+          <p class="panel-hint table-name" id="table-name" title="">Таблица не загружена</p>
+          <div class="table-actions">
+            <input id="table-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+            <button type="button" class="button button-secondary" id="table-upload" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#ico-upload"/></svg> Загрузить CSV / TSV
+            </button>
+            <button type="button" class="button button-quiet" id="table-template" title="Скачать шаблон CSV" aria-label="Скачать шаблон CSV">
+              <svg class="icon" aria-hidden="true"><use href="#ico-download"/></svg>
+            </button>
+          </div>
+          <p class="feedback" id="table-feedback" role="status" hidden></p>
+        </section>
+      </aside>
+    </div>
+
+    <footer><a href="/lab">Аудиолаборатория</a></footer>
+  </main>
+</body>
+</html>

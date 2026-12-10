@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Локальный стенд для проверки визуализаций аудиосигнала в реальном времени.">
+  <title>Лаборатория звука</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-orb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></symbol>
+    <symbol id="icon-spectrum" viewBox="0 0 24 24"><path d="M4 13v6M8 9v10m4-15v15m4-11v11m4-7v7"/></symbol>
+    <symbol id="icon-wave" viewBox="0 0 24 24"><path d="M2 12h4l3-7 5 14 3-7h5"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+    <symbol id="icon-collapse" viewBox="0 0 24 24"><path d="M4 8h4V4m12 4h-4V4M4 16h4v4m12-4h-4v4"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+    <symbol id="icon-terminal" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5m8 0h6"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/lab" aria-label="Лаборатория звука, главная">
+        <img src="/favicon.svg" alt="" width="40" height="40">
+        <span>Signal Lab</span>
+      </a>
+      <div class="source-status" role="status" aria-atomic="true" data-source="idle">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="source-status">Вход не подключён</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Лаборатория звука</h1>
+      <p>Проверьте, как аудиопоток управляет анимацией в реальном времени.</p>
+    </div>
+
+    <div class="workspace">
+      <aside class="panel controls" aria-labelledby="control-title">
+        <div class="panel-heading">
+          <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>
+          <h2 id="control-title">Настройки</h2>
+        </div>
+
+        <div class="control-body">
+          <div class="input-group">
+            <label for="audio-input">Аудиовход</label>
+            <div class="select-wrap">
+              <svg class="icon input-icon" aria-hidden="true"><use href="#icon-mic"/></svg>
+              <select id="audio-input" aria-describedby="input-feedback">
+                <option value="">Микрофон по умолчанию</option>
+              </select>
+              <svg class="icon caret" aria-hidden="true"><use href="#icon-chevron"/></svg>
+            </div>
+            <p class="input-feedback" id="input-feedback" role="status" hidden></p>
+
+            <div class="level-meter" id="level-meter" role="meter" aria-label="Уровень входного сигнала" aria-valuemin="-90" aria-valuemax="0" aria-valuenow="-90">
+              <div class="level-heading" aria-hidden="true"><span>Уровень входа</span><span class="mono" id="input-db">−∞ dBFS</span></div>
+              <div class="level-track" id="level-track" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <fieldset class="mode-group">
+            <legend>Анимация</legend>
+            <label class="mode-option">
+              <input type="radio" name="mode" value="orb" checked>
+              <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#icon-orb"/></svg></span>
+              <span class="mode-name"><strong>Сфера</strong><small>Свечение и лучи</small></span>
+              <span class="radio-mark" aria-hidden="true"></span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="mode" value="spectrum">
+              <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#icon-spectrum"/></svg></span>
+              <span class="mode-name"><strong>Спектр</strong><small>Амплитуда по частотам</small></span>
+              <span class="radio-mark" aria-hidden="true"></span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="mode" value="wave">
+              <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#icon-wave"/></svg></span>
+              <span class="mode-name"><strong>Осциллограф</strong><small>Форма звуковой волны</small></span>
+              <span class="radio-mark" aria-hidden="true"></span>
+            </label>
+          </fieldset>
+
+          <div class="actions">
+            <button type="button" class="button button-primary" id="microphone-button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg>
+              <span>Включить микрофон</span>
+            </button>
+            <button type="button" class="button button-secondary" id="demo-button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
+              <span>Демосигнал</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel preview" aria-labelledby="preview-title">
+        <div class="panel-heading preview-heading">
+          <svg class="icon" aria-hidden="true"><use href="#icon-wave"/></svg>
+          <h2 id="preview-title">Предпросмотр</h2>
+          <button type="button" class="button expand-button" id="expand-button" title="На весь экран" aria-label="На весь экран">
+            <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+          </button>
+        </div>
+
+        <div class="stage" id="stage">
+          <canvas id="visualizer" aria-hidden="true"></canvas>
+          <div class="stage-top">
+            <span class="mode-tag" id="mode-tag">Сфера</span>
+          </div>
+          <div class="stage-bottom">
+            <span class="stage-caption" id="stage-caption">Подключите микрофон или запустите демосигнал</span>
+          </div>
+        </div>
+
+        <div class="telemetry" aria-label="Параметры сигнала">
+          <div class="metric"><span>Уровень RMS</span><data id="rms-value">— <small>dBFS</small></data></div>
+          <div class="metric"><span>Пик спектра</span><data id="peak-value">— <small>Гц</small></data></div>
+          <div class="metric"><span>Дискретизация</span><data id="rate-value">— <small>кГц</small></data></div>
+        </div>
+
+      </section>
+    </div>
+
+    <footer class="footer">
+      <svg class="icon" aria-hidden="true"><use href="#icon-terminal"/></svg>
+      <span>Аудио остаётся на этом компьютере</span>
+    </footer>
+  </main>
+</body>
+</html>

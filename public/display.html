@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Дисплей · Ёлка желаний</title>
+  <link rel="icon" href="/event-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/display.css">
+  <script type="module" src="/display.js"></script>
+</head>
+<body>
+  <main class="stage" id="stage" data-mode="calm" data-reels="idle" data-result="false">
+    <canvas class="tree" id="tree" aria-hidden="true"></canvas>
+    <p class="sector" id="sector"></p>
+    <div class="ornament" aria-hidden="true">
+      <div class="ornament-thread"></div>
+      <div class="ornament-face">
+        <div class="reels">
+          <div class="reel" data-stopped="true">
+            <div class="reel-track"><span></span><span></span></div>
+          </div>
+          <div class="reel" data-stopped="true">
+            <div class="reel-track"><span></span><span></span></div>
+          </div>
+          <div class="reel" data-stopped="true">
+            <div class="reel-track"><span></span><span></span></div>
+          </div>
+        </div>
+        <div class="result">
+          <div class="result-copy" id="result-copy">
+            <p id="result-text"></p>
+          </div>
+          <p class="result-page" id="result-page" hidden></p>
+        </div>
+        <div class="ornament-scan"></div>
+      </div>
+    </div>
+    <div class="screen-reader" id="announcement" role="status" aria-atomic="true"></div>
+  </main>
+</body>
+</html>

@@ -60,3 +60,7 @@ Thumbs.db
 
 # Ready site assets (e.g. public/assets and src/assets) remain tracked.
 # Do not add blanket image ignores such as *.png, *.jpg or *.svg.
+
+# Local model experiments and portable application data.
+/models/
+/Wish-Tree-data/
