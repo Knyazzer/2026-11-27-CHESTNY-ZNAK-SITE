@@ -15,8 +15,8 @@ const TAU = Math.PI * 2;
 const fixedProjection = createVoxelProjection();
 const FLOOR = fixedProjection(0, 0, 0).y;
 const GLOW_TONES = [
-  [42, '#ffc60007'], [34, '#ffc8000d'], [27, '#ffcc0016'], [21, '#ffd40021'],
-  [15, '#ffda0036'], [10, '#ffe10055'], [6, '#ffea1185'], [2.9, '#fff331'], [1.1, '#ffffdc'],
+  [60, '#ffc60009'], [46, '#ffc80012'], [34, '#ffcc0021'], [26, '#ffd40032'],
+  [18, '#ffda004d'], [12, '#ffe10070'], [7.6, '#ffea11ad'], [4.1, '#fff331'], [1.6, '#ffffdc'],
 ];
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const sway = (phase) => Math.sin(TAU * phase);
@@ -394,8 +394,8 @@ function drawTreeBloom(context, project, amber, silver, time, energy, dance, sel
     const lift = shelf.y + shelfLift + 35;
     const shimmer = dance?.shine(lift) ?? 0;
     const selection = selectionLevels?.[index] ?? 0;
-    const intensity = clamp(.34 + energy * .21 + shimmer * .51 + selection * .34);
-    const spread = 112 + shelf.radius * .46 + shimmer * 95 + selection * 31;
+    const intensity = clamp(.43 + energy * .21 + shimmer * .51 + selection * .34);
+    const spread = 130 + shelf.radius * .51 + shimmer * 95 + selection * 31;
     project(0, lift, 0, point, shelf.y + shelfLift);
     context.globalAlpha = intensity;
     context.drawImage(amber, point.x - spread * .5, point.y - spread * .5, spread, spread);
@@ -484,10 +484,10 @@ function drawOrbit(context, project, view, time, energy, front, dance) {
   }
   if (front) {
     context.globalCompositeOperation = 'source-over';
-    context.lineWidth = 3.2;
+    context.lineWidth = 4.3;
     context.strokeStyle = '#ffe314';
     context.stroke(path);
-    context.lineWidth = 1.08;
+    context.lineWidth = 1.5;
     context.strokeStyle = '#ffffe4';
     context.stroke(path);
     context.globalCompositeOperation = 'screen';
@@ -665,7 +665,7 @@ function drawStarLattice(context, project, time, energy, pulse = 0) {
   const star = project(0, CROWN_Y, 0);
   context.save();
   context.globalCompositeOperation = 'screen';
-  glow(context, star.x, star.y, 148 + pulse * 65, '255,217,1', .70 + energy * .17);
+  glow(context, star.x, star.y, 174 + pulse * 65, '255,217,1', .81 + energy * .17);
   const radius = 139 + pulse * 58;
   const flare = context.createLinearGradient(star.x - radius, 0, star.x + radius, 0);
   flare.addColorStop(0, '#ffe74b00');

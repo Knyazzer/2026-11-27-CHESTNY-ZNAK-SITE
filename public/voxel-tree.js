@@ -67,7 +67,7 @@ function seeded(index) {
 
 function material(red, green, blue, rim, shine, emission = 0, marked = false, seams = true, glass = null) {
   const colors = Array.from({ length: 14 }, (_, shade) => {
-    const multiplier = 0.54 + shade / 9 * 0.62;
+    const multiplier = glass ? 0.70 + shade / 9 * 0.46 : 0.54 + shade / 9 * 0.62;
     return `rgba(${Math.min(255, Math.round(red * multiplier))},${Math.min(255, Math.round(green * multiplier))},${Math.min(255, Math.round(blue * multiplier))},${glass?.opacity ?? 1})`;
   });
   return { colors, rim, shine, emission, marked, seams, glass };
@@ -75,7 +75,7 @@ function material(red, green, blue, rim, shine, emission = 0, marked = false, se
 
 const coolGlass = {
   opacity: 0.81,
-  depth: '#24283159',
+  depth: '#68707d2e',
   reflection: '#f7f9ff8a',
   lower: '#a8aebd72',
   innerRim: '#f3f6ffc5',
@@ -86,7 +86,7 @@ const coolGlass = {
 const shellGlass = {
   ...coolGlass,
   opacity: 0.92,
-  depth: '#26293342',
+  depth: '#79808b24',
   reflection: '#f9fbff93',
   innerRim: '#fffff9d1',
   bevel: '#ffffffd3',
@@ -94,13 +94,13 @@ const shellGlass = {
 };
 const goldShellGlass = {
   ...shellGlass,
-  depth: '#66500768',
+  depth: '#a082123d',
   reflection: '#fff464a2',
   bevel: '#fffbd6f3',
 };
 const amberGlass = {
   opacity: 0.84,
-  depth: '#302a0a67',
+  depth: '#77621a3b',
   reflection: '#fff7a897',
   lower: '#ffcb215f',
   innerRim: '#ffeb75c5',
@@ -110,7 +110,7 @@ const amberGlass = {
 };
 const litGlass = {
   ...amberGlass,
-  depth: '#70590470',
+  depth: '#a8840948',
   reflection: '#fff6b8ad',
   lower: '#fff03967',
   innerRim: '#fff395dc',
@@ -121,9 +121,9 @@ const litGlass = {
 
 const steel = material(129, 133, 145, '#e7edf7d6', '#fffaf0db', 0, false, true, coolGlass);
 const silver = material(202, 205, 215, '#f7faffed', '#fffffaf2', 0, false, true, coolGlass);
-const crystal = material(174, 178, 185, '#edf0f9e3', '#fffce9f7', 0, false, true, shellGlass);
+const crystal = material(190, 194, 201, '#edf0f9e3', '#fffce9f7', 0, false, true, shellGlass);
 const paleCrystal = material(230, 231, 236, '#f7f8fff0', '#fffbe4f8', 0, false, true, shellGlass);
-const tintedCrystal = material(113, 118, 130, '#d8dfeccb', '#faf3d8e5', 0, false, true, shellGlass);
+const tintedCrystal = material(151, 156, 168, '#d8dfeccb', '#faf3d8e5', 0, false, true, shellGlass);
 const goldCrystal = material(252, 216, 11, '#fff26ef0', '#fffac1f3', 0, false, true, goldShellGlass);
 const goldTile = material(255, 232, 24, '#fff897f2', '#fffcddfc', 0, false, true, goldShellGlass);
 const copper = material(205, 165, 16, '#ffe67be0', '#fff5b4e9', 0, false, true, amberGlass);
@@ -387,8 +387,9 @@ function makeMetalSphere(tone, phase) {
   canvas.height = size;
   const context = canvas.getContext('2d');
   const pixels = context.createImageData(size, size);
-  const gold = tone === 'gold' || tone === 'satin';
-  const satin = tone === 'satin';
+  const yellow = tone === 'yellow';
+  const gold = tone === 'gold' || tone === 'satin' || yellow;
+  const satin = tone === 'satin' || yellow;
   const tiles = tone === 'disco' ? 11 : satin ? 0 : 2.8;
 
   for (let row = 0; row < size; row += 1) {
@@ -430,12 +431,15 @@ function makeMetalSphere(tone, phase) {
       const metal = sky * (1 - horizon * (satin ? 0.29 : 0.70)) + floor * 0.36 + specular - grout;
       const contrast = 0.43 + (metal - 0.43) * (satin ? 1.10 : 1.17);
       const shoulder = Math.max(0, contrast - 0.86);
-      const exposure = gold ? contrast : contrast - shoulder + shoulder / (1 + shoulder * 6.7);
+      // Yellow lacquer keeps a bright body instead of reflecting a dark metallic horizon.
+      const exposure = yellow ? 0.79 + face * 0.14 + y * 0.06
+        : gold ? contrast : contrast - shoulder + shoulder / (1 + shoulder * 6.7);
+      const glint = yellow ? Math.exp(-((x + 0.33) ** 2 * 85 + (y - 0.42) ** 2 * 95)) * 0.72 : 0;
       const sparkle = satin ? 0 : clamp((panel - 0.72) * 3.3) * (gold ? 0.14 : 0.032);
       const rim = (1 - face) ** 3 * (0.11 + glow * 0.64);
-      const red = 255 * clamp(exposure + rim);
-      const green = 255 * clamp(exposure * (gold ? 0.87 : 1) + specular * (gold ? 0.18 : 0.02) + rim * 0.82);
-      const blue = 255 * clamp(exposure * (gold ? 0.05 : 1.025) + specular * (gold ? 0.57 : 0.02) + rim * 0.54 + sparkle);
+      const red = 255 * clamp(exposure + rim + glint);
+      const green = 255 * clamp(exposure * (yellow ? 0.94 : gold ? 0.87 : 1) + specular * (yellow ? 0.12 : gold ? 0.18 : 0.02) + rim * 0.82 + glint);
+      const blue = 255 * clamp(exposure * (yellow ? 0.025 : gold ? 0.05 : 1.025) + specular * (yellow ? 0.21 : gold ? 0.57 : 0.02) + rim * (yellow ? 0.2 : 0.54) + sparkle + glint * 0.92);
       const index = (row * size + column) * 4;
       pixels.data[index] = red;
       pixels.data[index + 1] = green;
@@ -478,16 +482,16 @@ function makeMetalCap(silver) {
   return canvas;
 }
 
-function makeGlow(color) {
+function makeGlow(color, intensity = 1) {
   const radius = 72;
   const canvas = document.createElement('canvas');
   canvas.width = radius * 2;
   canvas.height = radius * 2;
   const context = canvas.getContext('2d');
   const gradient = context.createRadialGradient(radius, radius, 0, radius, radius, radius);
-  gradient.addColorStop(0, `rgba(${color},0.84)`);
-  gradient.addColorStop(0.23, `rgba(${color},0.36)`);
-  gradient.addColorStop(0.56, `rgba(${color},0.1)`);
+  gradient.addColorStop(0, `rgba(${color},${0.84 * intensity})`);
+  gradient.addColorStop(0.23, `rgba(${color},${0.36 * intensity})`);
+  gradient.addColorStop(0.56, `rgba(${color},${0.1 * intensity})`);
   gradient.addColorStop(1, `rgba(${color},0)`);
   context.fillStyle = gradient;
   context.fillRect(0, 0, canvas.width, canvas.height);
@@ -583,6 +587,9 @@ function buildModel() {
       crown: vertex(x, capY, z, shelf),
       radius, capWidth, tone, index, depth: 0,
     });
+    if (tone === 'yellow' && radius >= 20) {
+      lights.push({ point: vertex(x, y, z, shelf), radius: radius * 1.7, opacity: 0.18, phase: index * 0.68 });
+    }
   }
 
   function gem(x, y, z, size, level, phase) {
@@ -644,28 +651,28 @@ function buildModel() {
   const decorations = [
     { badges: [[0.97, 0.92, 63], [2.46, 0.94, 59]], balls: [
       [2.95, 0.94, 26, 22, 'gold'], [2.70, 0.89, 80, 31, 'gold'],
-      [2.16, 0.92, 34, 27, 'platinum'], [1.58, 0.91, 57, 31, 'gold'],
+      [2.16, 0.92, 34, 27, 'platinum'], [1.58, 0.91, 57, 31, 'yellow'],
       [1.29, 0.89, 29, 19, 'platinum'], [0.67, 0.87, 67, 25, 'gold'], [0.40, 0.91, 31, 27, 'platinum'],
     ], gems: [[2.70, 0.90, 36, 15], [1.78, 0.94, 24, 19], [0.53, 0.90, 22, 15]] },
     { badges: [[2.29, 0.96, 59]], balls: [
       [2.95, 0.91, 31, 30, 'platinum'], [2.51, 0.85, 82, 20, 'gold'],
-      [1.93, 0.92, 38, 34, 'satin'], [1.45, 0.90, 71, 26, 'platinum'],
-      [1.15, 0.95, 29, 25, 'gold'], [0.65, 0.84, 75, 35, 'satin'], [0.26, 0.90, 37, 30, 'gold'],
+      [1.93, 0.92, 38, 34, 'yellow'], [1.45, 0.90, 71, 26, 'platinum'],
+      [1.15, 0.95, 29, 25, 'gold'], [0.65, 0.84, 75, 35, 'yellow'], [0.26, 0.90, 37, 30, 'gold'],
     ], gems: [[2.81, 0.91, 64, 14], [1.57, 0.98, 23, 16], [0.57, 0.88, 30, 17]] },
     { badges: [[1.03, 0.96, 55]], balls: [
       [2.72, 0.92, 33, 27, 'gold'], [2.20, 0.86, 74, 25, 'platinum'],
-      [1.74, 0.93, 34, 27, 'satin'], [1.24, 0.87, 84, 18, 'platinum'],
+      [1.74, 0.93, 34, 27, 'yellow'], [1.24, 0.87, 84, 18, 'platinum'],
       [0.53, 0.91, 45, 31, 'gold'], [0.09, 0.83, 35, 21, 'platinum'],
     ], gems: [[2.43, 0.92, 30, 13], [1.47, 0.94, 23, 16], [0.41, 0.90, 79, 13]] },
     { badges: [[2.21, 0.99, 55]], balls: [
       [2.72, 0.92, 28, 23, 'platinum'], [1.96, 0.87, 75, 19, 'gold'],
-      [1.61, 0.93, 27, 24, 'gold'], [1.23, 0.91, 65, 20, 'satin'],
+      [1.61, 0.93, 27, 24, 'gold'], [1.23, 0.91, 65, 20, 'yellow'],
       [0.65, 0.92, 32, 29, 'platinum'], [0.16, 0.84, 25, 18, 'gold'],
     ], gems: [[2.80, 0.89, 60, 12], [1.10, 0.96, 28, 14]] },
     { badges: [[1.39, 0.95, 44]], balls: [
       [2.77, 0.92, 45, 18, 'gold'], [2.22, 0.94, 24, 19, 'platinum'],
       [2.02, 0.63, 117, 18, 'gold'], [1.15, 0.66, 104, 21, 'platinum'],
-      [0.62, 0.89, 23, 23, 'gold'], [0.36, 0.63, 73, 16, 'platinum'],
+      [0.62, 0.89, 23, 23, 'yellow'], [0.36, 0.63, 73, 16, 'platinum'],
     ], gems: [[2.51, 0.92, 25, 11], [0.43, 0.86, 54, 11]] },
   ];
 
@@ -760,8 +767,8 @@ function buildModel() {
   }
 
   const lower = VOXEL_SHELVES[0];
-  const fringe = [27, 23, 29, 22, 32, 25, 31, 22, 25, 23, 28, 21, 29, 22, 26, 22];
-  const hangingFinishes = ['gold', 'disco', 'platinum', 'gold', 'platinum', 'disco'];
+  const fringe = [27, 23, 29, 22, 32, 25, 31, 22, 25, 23, 28, 21, 29, 22, 26, 22, 25, 23, 28, 22];
+  const hangingFinishes = ['gold', 'yellow', 'platinum', 'gold', 'yellow', 'disco', 'platinum', 'yellow'];
   for (const [index, radius] of fringe.entries()) {
     const angle = index * TAU / fringe.length + 0.01;
     const reach = lower.radius - 16;
@@ -850,16 +857,16 @@ function buildModel() {
     sphere(x, y, z, radius, ball.tone, ball.key, ball.level, y - ball.shelf.y < radius + 6 ? ball.shelf.y : undefined);
   }
 
-  const extraBallsPerShelf = [35, 29, 27, 21, 17];
-  const extraTones = ['gold', 'platinum', 'gold', 'satin', 'platinum', 'disco', 'platinum'];
+  const extraBallsPerShelf = [52, 43, 38, 30, 24];
+  const extraTones = ['yellow', 'gold', 'platinum', 'yellow', 'gold', 'disco', 'yellow', 'platinum', 'gold', 'satin'];
   for (const [index, amount] of extraBallsPerShelf.entries()) {
     const shelf = VOXEL_SHELVES[index];
     const next = VOXEL_SHELVES[index + 1];
     const top = next ? next.y - 24 : 890;
-    const frontCount = Math.round(amount * 0.68);
+    const frontCount = Math.round(amount * 0.72);
     for (let ornament = 0; ornament < amount; ornament += 1) {
       const seed = 369.1 + index * 631.7 + ornament * 51.29;
-      const medium = ornament % 5 > 1;
+      const medium = ornament % 6 > 2;
       const size = ((medium ? 16.8 : 12.2) + seeded(seed) * (medium ? 4.2 : 4.4)) * (1 - index * 0.021);
       const front = ornament < frontCount;
       const slot = front ? ornament : ornament - frontCount;
@@ -867,7 +874,7 @@ function buildModel() {
       const rowCount = index === 4 ? 5 : 4;
       for (let attempt = 0; attempt < 140; attempt += 1) {
         const variation = seed + attempt * 19.19;
-        const radius = size * (attempt < 90 ? 1 : 0.89);
+        const radius = size * (attempt < 90 ? 1 : 0.84);
         const minY = shelf.y - 7 + radius * 0.35;
         const maxY = top + 8 - radius * 0.62;
         const row = (slot + index * 2 + attempt) % rowCount;
@@ -878,7 +885,7 @@ function buildModel() {
         const position = ornamentPosition(angle, y, radius);
         if (!position) continue;
         const tone = extraTones[(ornament + index * 3) % extraTones.length];
-        sphere(position.x, y, position.z, radius, tone, 200 + index * 40 + ornament, shelfLevels[index]);
+        sphere(position.x, y, position.z, radius, tone, 200 + index * 64 + ornament, shelfLevels[index]);
         break;
       }
     }
@@ -908,7 +915,7 @@ function buildModel() {
         core ? 17 : 13, core ? starBright : starGold, 0, { bend: crown });
     }
   }
-  lights.push({ point: vertex(0, 967, 0, null, null, false, crown), radius: 128, opacity: 0.54, phase: 1.6 });
+  lights.push({ point: vertex(0, 967, 0, null, null, false, crown), radius: 153, opacity: 0.65, phase: 1.6 });
   return { vertices, faces, objects, lights, accentCubes, shelfLevels, trunkRows, crown };
 }
 
@@ -1091,7 +1098,7 @@ function paintMetal(context, object, sprites, caps, yaw, reflectionLight) {
     }
     context.restore();
   }
-  context.strokeStyle = tone === 'gold' || tone === 'satin' ? '#fff4abaf' : '#f7fbffb5';
+  context.strokeStyle = tone === 'gold' || tone === 'satin' || tone === 'yellow' ? '#fff4abaf' : '#f7fbffb5';
   context.lineWidth = 0.92;
   context.stroke();
 }
@@ -1408,9 +1415,9 @@ export function createVoxelTree() {
   const starLight = makeGlow('255,232,44');
   const coolLight = makeGlow('175,208,255');
   const flashLight = makeGlow('255,247,205');
-  const contactShade = makeGlow('8,6,16');
+  const contactShade = makeGlow('32,30,39', 0.58);
   const phases = [-0.29, -0.1, 0.12, 0.32];
-  const sprites = Object.fromEntries(['gold', 'satin', 'platinum', 'disco'].map(
+  const sprites = Object.fromEntries(['gold', 'satin', 'yellow', 'platinum', 'disco'].map(
     (tone) => [tone, phases.map((phase) => makeMetalSphere(tone, phase))],
   ));
   const caps = [makeMetalCap(false), makeMetalCap(true)];
