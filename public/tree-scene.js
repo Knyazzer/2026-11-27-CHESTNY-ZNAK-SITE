@@ -1,4 +1,5 @@
 import { createVoxelAudio } from './voxel-audio.js';
+import { SPACE_SCAN_PERIOD } from './scene-timing.js';
 import {
   createVoxelProjection, createVoxelTree, VOXEL_ACCENT_COUNT, VOXEL_ACCENTS_PER_SHELF,
   VOXEL_FRAME_RATE, VOXEL_SHELVES,
@@ -22,7 +23,6 @@ const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const sway = (phase) => Math.sin(TAU * phase);
 const cycle = (phase) => .5 - .5 * Math.cos(TAU * phase);
 const CROWN_Y = 967;
-const SPACE_SCAN_PERIOD = 5.4;
 const danceWeights = [
   [0, 0],
   [.09, -.93], [.153, -.31], [.225, -1],
