@@ -1,6 +1,6 @@
 import {
   SELECTION_MS, EARLY_STOP_ROLL_MS, BRAKE_TIMES, BRAKE_SETTLE_MS, ORNAMENT_SCAN_MS,
-  SPACE_SCAN_PERIOD,
+  SPACE_SCAN_PERIOD, RESULT_TEXT_DELAY_MS,
 } from './scene-timing.js';
 
 const assets = {
@@ -87,7 +87,8 @@ export function createSoundtrack({ onStatus = () => {}, reducedMotion = () => fa
     play('rollStop', brakeAt, { group: 'result' });
     const revealAt = brakeAt + (reducedMotion() ? 0 : (BRAKE_TIMES.at(-1) + BRAKE_SETTLE_MS) / 1000);
     play('reveal', revealAt, { group: 'result', gain: 0.85 });
-    play('wish', revealAt + (reducedMotion() ? 0 : ORNAMENT_SCAN_MS / 1000), { group: 'result' });
+    const wishAt = revealAt + (reducedMotion() ? 0 : (ORNAMENT_SCAN_MS + RESULT_TEXT_DELAY_MS) / 1000);
+    play('wish', wishAt, { group: 'result' });
   }
 
   function resumeScene() {

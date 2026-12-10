@@ -98,7 +98,8 @@ test('early stop preserves selection and the minimum visible roll, then times th
   h.sound.updateState({ ...drawing, mode: 'result', number: 365 });
   close(h.starts.find(event => event.name === 'sound-roll-stop.ogg').when, 101.45);
   close(h.starts.find(event => event.name === 'sound-reveal.ogg').when, 103.07);
-  close(h.starts.find(event => event.name === 'sound-wish.ogg').when, 104.05);
+  // The text waits another 640 ms while the number moves upwards inside the ball.
+  close(h.starts.find(event => event.name === 'sound-wish.ogg').when, 104.69);
   const loopStop = h.stops.find(event => event.name === 'sound-roll-loop.wav');
   close(loopStop.when, 101.45); // Cancel the future loop before its scheduled start.
 });

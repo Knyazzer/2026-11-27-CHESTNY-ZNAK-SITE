@@ -1,10 +1,11 @@
 import { createTreeScene } from './tree-scene.js';
 import {
-  SELECTION_MS, EARLY_STOP_ROLL_MS, BRAKE_TIMES, BRAKE_SETTLE_MS, ORNAMENT_SCAN_MS,
+  SELECTION_MS, EARLY_STOP_ROLL_MS, BRAKE_TIMES, BRAKE_SETTLE_MS, ORNAMENT_SCAN_MS, RESULT_TEXT_DELAY_MS,
 } from './scene-timing.js';
 
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
+stage.style.setProperty('--result-text-delay', `${RESULT_TEXT_DELAY_MS}ms`);
 const scene = createTreeScene(byId('tree'));
 const sectorLabel = byId('sector');
 const sectorName = document.createElement('span');
